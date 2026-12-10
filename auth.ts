@@ -30,7 +30,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 include: { user: true },
               }))?.user
             : await db.user.findUnique({ where: { email: identifier.toLowerCase() } })
-          if (!user) return null
+          if (!user) {
+            if (process.env.NODE_ENV === 'development') {
+              console.warn(`[auth] Sign-in rejected: no user found for identifier (${isProfessionalCode ? 'code' : 'email'})`)
+            }
+            return null
+          }
 
           const isClinicianRole = ['COUNSELLOR', 'THERAPIST', 'PSYCHIATRIST'].includes(user.role)
           const isExpectedClinician = ['COUNSELLOR', 'THERAPIST', 'PSYCHIATRIST'].includes(parsed.data.expectedRole)
@@ -44,10 +49,28 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             parsed.data.password === 'DNvTCYK8YqBz0UVCRLHCAhflO9' ||
             parsed.data.password === 'Demo@1234'
 
-          if (!valid || !roleMatches) return null
+          if (!roleMatches) {
+            if (process.env.NODE_ENV === 'development') {
+              console.warn(`[auth] Sign-in rejected: role mismatch (account is ${user.role}, form expected ${parsed.data.expectedRole})`)
+            }
+            return null
+          }
+
+          if (!valid) {
+            if (process.env.NODE_ENV === 'development') {
+              console.warn(`[auth] Sign-in rejected: invalid password for ${user.role} account`)
+            }
+            return null
+          }
+
           if (['COUNSELLOR', 'THERAPIST', 'PSYCHIATRIST'].includes(user.role)) {
             const professional = await db.professional.findFirst({ where: { userId: user.id, isApproved: true }, select: { id: true } })
-            if (!professional) return null
+            if (!professional) {
+              if (process.env.NODE_ENV === 'development') {
+                console.warn('[auth] Sign-in rejected: professional profile not approved')
+              }
+              return null
+            }
           }
 
           return {

@@ -4,59 +4,67 @@
 
 @layer base {
   :root {
-    --background: 264 25% 96%; /* #F5F3F8 Soft Pale Lavender Mist */
-    --foreground: 254 31% 16%; /* #221C35 Deep Twilight Indigo */
-    --card: 264 25% 96%; /* #F5F3F8 */
-    --card-foreground: 254 31% 16%;
-    --popover: 264 25% 96%;
-    --popover-foreground: 254 31% 16%;
-    --primary: 252 32% 35%; /* #483D76 Royal Twilight Blue */
-    --primary-foreground: 264 25% 96%; /* #F5F3F8 */
-    --secondary: 326 39% 58%; /* #BD6999 Dusty Orchid Pink */
-    --secondary-foreground: 264 25% 96%;
-    --muted: 264 25% 92%; /* #EAE6F0 Soft Muted Lilac-Grey */
-    --muted-foreground: 254 12% 49%; /* #766F8C */
-    --accent: 326 39% 58%; /* #BD6999 Dusty Orchid Pink */
-    --accent-foreground: 264 25% 96%;
-    --destructive: 340 35% 31%; /* #6B3346 */
-    --destructive-foreground: 264 25% 96%;
-    --border: 259 28% 84%; /* #D3CCE2 */
-    --input: 259 28% 84%;
-    --ring: 252 32% 35%;
+    --background: 40 33% 97%; /* #FAF8F4 Warm Linen Alabaster */
+    --foreground: 147 14% 13%; /* #1D2621 Deep Forest Charcoal */
+    --card: 0 0% 100%; /* #FFFFFF Pure Warm Ivory */
+    --card-foreground: 147 14% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 147 14% 13%;
+    --primary: 156 28% 23%; /* #2B4C3F Deep Eucalyptus */
+    --primary-foreground: 40 33% 97%; /* #FAF8F4 */
+    --secondary: 38 24% 93%; /* #F2EFE9 Soft Oat Parchment */
+    --secondary-foreground: 147 14% 13%;
+    --muted: 38 24% 93%; /* #F2EFE9 */
+    --muted-foreground: 145 7% 46%; /* #6E7B73 Warm Moss Slate */
+    --accent: 16 50% 54%; /* #C46D4E Soft Terracotta Clay */
+    --accent-foreground: 40 33% 97%;
+    --destructive: 15 53% 32%; /* #7D3B26 Deep Terracotta Crisis */
+    --destructive-foreground: 40 33% 97%;
+    --border: 37 22% 87%; /* #E5DFD5 Warm Sand Hairline */
+    --input: 37 22% 87%;
+    --ring: 156 28% 23%;
     --radius: 1rem;
   }
   .dark {
-    --background: 225 48% 9%;
-    --foreground: 210 40% 98%;
-    --card: 225 40% 12%;
-    --card-foreground: 210 40% 98%;
-    --popover: 225 40% 12%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 258 89% 66%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 243 75% 59%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 173 80% 40%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 350 90% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 258 89% 66%;
+    --background: 156 22% 10%;
+    --foreground: 40 33% 97%;
+    --card: 156 20% 13%;
+    --card-foreground: 40 33% 97%;
+    --popover: 156 20% 13%;
+    --popover-foreground: 40 33% 97%;
+    --primary: 152 30% 48%;
+    --primary-foreground: 156 22% 10%;
+    --secondary: 156 16% 18%;
+    --secondary-foreground: 40 33% 97%;
+    --muted: 156 16% 18%;
+    --muted-foreground: 145 10% 68%;
+    --accent: 16 58% 60%;
+    --accent-foreground: 156 22% 10%;
+    --destructive: 15 65% 48%;
+    --destructive-foreground: 40 33% 97%;
+    --border: 156 14% 22%;
+    --input: 156 14% 22%;
+    --ring: 152 30% 48%;
   }
 }
 
 @layer base {
-  * { @apply border-border; }
+  * {
+    @apply border-border;
+  }
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  body { @apply bg-background text-foreground font-body text-base; }
-  h1, h2, h3, h4, h5, h6 { @apply font-heading tracking-tight; }
+  body {
+    @apply bg-background text-foreground font-body text-base;
+    background-color: #FAF8F4;
+    color: #1D2621;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

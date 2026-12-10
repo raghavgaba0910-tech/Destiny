@@ -1,19 +1,15 @@
 'use client'
 
 import '@livekit/components-styles'
-import { useEffect, useState, useCallback, use } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
+import { LiveKitRoom, VideoConference } from '@livekit/components-react'
 import {
-  LiveKitRoom,
-  VideoConference,
-} from '@livekit/components-react'
-import {
-  AlertCircle,
   ArrowLeft,
-  Loader2,
-  Lock,
   CameraOff,
   CheckCircle2,
+  Loader2,
+  Lock,
   ShieldAlert,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -97,10 +93,10 @@ export default function SessionPage({ params }: PageProps) {
             response.status === 401
               ? 'Unauthorized: Please sign in to join this private consultation.'
               : response.status === 403
-                ? 'Forbidden: You are not a participant in this consultation.'
-                : response.status === 404
-                  ? 'Appointment not found. This session may have expired or been removed.'
-                  : data.error || 'Failed to initialize session room.'
+              ? 'Forbidden: You are not a participant in this consultation.'
+              : response.status === 404
+              ? 'Appointment not found. This session may have expired or been removed.'
+              : data.error || 'Failed to initialize session room.'
 
           setStatus('error')
           setErrorMessage(data.error || fallbackError)
@@ -146,8 +142,8 @@ export default function SessionPage({ params }: PageProps) {
   // Prevent SSR hydration mismatch
   if (!mounted) {
     return (
-      <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#19152B] text-white">
-        <Loader2 className="h-8 w-8 animate-spin text-[#BD6999]" />
+      <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#1E332B] text-[#FAF8F4]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#C6D8CE]" />
       </div>
     )
   }
@@ -155,23 +151,23 @@ export default function SessionPage({ params }: PageProps) {
   // 3. Loading State
   if (status === 'loading') {
     return (
-      <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#19152B] px-5 text-white">
+      <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#1E332B] px-5 text-[#FAF8F4]">
         <div className="flex max-w-md flex-col items-center text-center">
-          <div className="relative mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 backdrop-blur-md">
-            <Loader2 className="h-10 w-10 animate-spin text-[#BD6999]" />
+          <div className="relative mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-white/10 backdrop-blur-md">
+            <Loader2 className="h-9 w-9 animate-spin text-[#C6D8CE]" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D5CEEC]/70">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C6D8CE]">
             Destiny Telehealth
           </p>
-          <h1 className="mt-2 text-2xl font-bold text-white">
+          <h1 className="mt-2 font-heading text-2xl font-normal text-white">
             Connecting to your consultation
           </h1>
-          <p className="mt-2 text-sm text-[#D5CEEC]/80">
+          <p className="mt-2 text-sm text-[#D8E6DF]">
             Establishing a private, encrypted 1-on-1 video room...
           </p>
-          <div className="mt-6 flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs text-[#D5CEEC]/70">
-            <Lock className="h-3.5 w-3.5 text-[#BD6999]" />
-            <span>End-to-end encrypted · HIPAA compliant</span>
+          <div className="mt-6 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs text-[#D8E6DF]">
+            <Lock className="h-3.5 w-3.5 text-[#F7EAE4]" />
+            <span>End-to-end encrypted · Zero recordings</span>
           </div>
         </div>
       </main>
@@ -181,14 +177,15 @@ export default function SessionPage({ params }: PageProps) {
   // 4. Ended / Left State
   if (status === 'ended') {
     return (
-      <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#19152B] px-5 text-white">
-        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur-xl">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
+      <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#1E332B] px-5 text-[#FAF8F4]">
+        <div className="w-full max-w-md rounded-3xl border border-white/15 bg-white/10 p-8 text-center backdrop-blur-xl">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E4EDE8]/20 text-[#E4EDE8]">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Left Consultation</h1>
-          <p className="mt-2 text-sm text-[#D5CEEC]/80">
-            You have left the video room. While the session window is active, you or the other participant can rejoin at any time.
+          <h1 className="font-heading text-2xl font-normal text-white">Left Consultation</h1>
+          <p className="mt-2 text-sm text-[#D8E6DF]">
+            You have left the video room. While the session window is active, you or the other
+            participant can rejoin at any time.
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <button
@@ -196,19 +193,19 @@ export default function SessionPage({ params }: PageProps) {
                 setStatus('loading')
                 window.location.reload()
               }}
-              className="w-full rounded-xl bg-[#BD6999] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#a25480]"
+              className="w-full rounded-full bg-[#C46D4E] py-3 text-center text-sm font-medium text-[#FAF8F4] transition hover:bg-[#ad5c40]"
             >
               Rejoin Consultation
             </button>
             <Link
               href="/appointments"
-              className="w-full rounded-xl bg-[#483D76] py-3 text-center text-sm font-semibold text-[#F5F3F8] transition hover:bg-[#372E5A]"
+              className="w-full rounded-full bg-[#FAF8F4] py-3 text-center text-sm font-medium text-[#1D2621] transition hover:bg-[#F2EFE9]"
             >
               Back to Appointments
             </Link>
             <Link
               href="/dashboard"
-              className="w-full rounded-xl border border-white/10 bg-transparent py-3 text-center text-sm font-semibold text-white/90 transition hover:bg-white/5"
+              className="w-full rounded-full border border-white/20 bg-transparent py-3 text-center text-sm font-medium text-white/90 transition hover:bg-white/10"
             >
               Go to Dashboard
             </Link>
@@ -221,33 +218,32 @@ export default function SessionPage({ params }: PageProps) {
   // 5. Error & Access Denied State (401, 403, 404, or network error)
   if (status === 'error' || !token || !wsUrl) {
     return (
-      <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#19152B] px-5 text-white">
-        <div className="w-full max-w-lg rounded-3xl border border-rose-500/20 bg-white/5 p-8 text-center shadow-2xl backdrop-blur-xl">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
-            <ShieldAlert className="h-8 w-8" />
+      <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#1E332B] px-5 text-[#FAF8F4]">
+        <div className="w-full max-w-lg rounded-3xl border border-[#DFC0B4]/30 bg-white/10 p-8 text-center shadow-2xl backdrop-blur-xl">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#DFC0B4]/40 bg-[#FBF2EE]/15 text-[#F7EAE4]">
+            <ShieldAlert className="h-7 w-7" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F7EAE4]">
             Access Restricted
           </p>
-          <h1 className="mt-2 text-2xl font-bold text-white">
+          <h1 className="mt-2 font-heading text-2xl font-normal text-white">
             Cannot Join Consultation
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#D5CEEC]/80">
-            {errorMessage ||
-              'You do not have authorization to access this consultation room.'}
+          <p className="mt-3 text-sm leading-relaxed text-[#D8E6DF]">
+            {errorMessage || 'You do not have authorization to access this consultation room.'}
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#483D76] px-6 py-3 text-sm font-semibold text-[#F5F3F8] transition hover:bg-[#372E5A]"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FAF8F4] px-6 py-3 text-sm font-medium text-[#1D2621] transition hover:bg-[#F2EFE9]"
             >
               <ArrowLeft className="h-4 w-4" />
               Return to Dashboard
             </Link>
             <Link
               href="/appointments"
-              className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-medium text-white transition hover:bg-white/15"
             >
               View Appointments
             </Link>
@@ -258,16 +254,14 @@ export default function SessionPage({ params }: PageProps) {
   }
 
   // 6. Connected State: LiveKit Video Room
-  // Note: VideoConference internally renders RoomAudioRenderer, so extra RoomAudioRenderer is omitted to prevent duplicate audio tracks.
   return (
     <div
-      className="relative h-screen w-full bg-slate-950 overflow-hidden"
+      className="relative h-screen w-full overflow-hidden bg-[#14221C]"
       data-lk-theme="default"
       style={{ height: '100dvh', minHeight: '100dvh' }}
     >
-      {/* Media permission denial alert */}
       {permissionWarning && (
-        <div className="absolute top-4 left-1/2 z-50 -translate-x-1/2 flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-950/90 px-4 py-2.5 text-xs font-medium text-amber-200 shadow-xl backdrop-blur-md">
+        <div className="absolute left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-950/90 px-4 py-2.5 text-xs font-medium text-amber-200 shadow-xl backdrop-blur-md">
           <CameraOff className="h-4 w-4 shrink-0 text-amber-400" />
           <span>{permissionWarning}</span>
           <button

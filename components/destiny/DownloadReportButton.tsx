@@ -51,67 +51,67 @@ export function DownloadReportButton({ data }: { data: ReportData }) {
       }) + ' IST'
 
       // --- Header Banner ---
-      doc.setFillColor(34, 28, 53) // #221C35 Deep Twilight Indigo
+      doc.setFillColor(43, 76, 63) // #2B4C3F Deep Eucalyptus
       doc.rect(0, 0, 210, 32, 'F')
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(20)
-      doc.setTextColor(245, 243, 248)
+      doc.setTextColor(250, 248, 244)
       doc.text('Destiny.', 15, 18)
 
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(10)
-      doc.setTextColor(213, 206, 236)
+      doc.setTextColor(228, 237, 232)
       doc.text('Official Wellbeing & Mental Health Assessment Report', 15, 26)
 
       doc.setFontSize(8)
-      doc.setTextColor(189, 105, 153) // #BD6999
+      doc.setTextColor(247, 234, 228)
       doc.text('CONFIDENTIAL REPORT', 160, 18)
 
       // --- Patient & Assessment Info Card ---
-      doc.setFillColor(245, 243, 248) // #F5F3F8
+      doc.setFillColor(250, 248, 244) // #FAF8F4
       doc.roundedRect(15, 38, 180, 48, 3, 3, 'F')
-      doc.setDrawColor(211, 204, 226) // #D3CCE2
+      doc.setDrawColor(229, 223, 213) // #E5DFD5
       doc.roundedRect(15, 38, 180, 48, 3, 3, 'S')
 
       // Grid Info
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(9)
-      doc.setTextColor(118, 111, 140) // #766F8C
+      doc.setTextColor(110, 123, 115) // #6E7B73
       doc.text('PATIENT NAME', 22, 47)
       doc.text('PATIENT AGE', 82, 47)
       doc.text('DATE & TIME', 135, 47)
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(11)
-      doc.setTextColor(34, 28, 53)
+      doc.setTextColor(29, 38, 33)
       doc.text(data.userName || 'Member', 22, 54)
       doc.text(displayAge, 82, 54)
       doc.text(`${formattedDate}, ${formattedTime}`, 135, 54)
 
-      doc.setDrawColor(211, 204, 226)
+      doc.setDrawColor(229, 223, 213)
       doc.line(22, 60, 188, 60)
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(9)
-      doc.setTextColor(118, 111, 140)
+      doc.setTextColor(110, 123, 115)
       doc.text('ASSESSMENT TYPE', 22, 68)
       doc.text('SCORE ACQUIRED', 82, 68)
       doc.text('SAFE STATUS', 135, 68)
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(11)
-      doc.setTextColor(34, 28, 53)
+      doc.setTextColor(29, 38, 33)
       doc.text(data.title, 22, 76)
       doc.text(`${data.score} / ${data.maximumScore} (${data.severity})`, 82, 76)
 
       // Safe Status Color & Label
       if (data.flagged) {
-        doc.setTextColor(107, 51, 70) // Red/Rose crisis
+        doc.setTextColor(125, 59, 38) // Warm crisis terracotta
       } else if (data.isLowerThanModerate) {
-        doc.setTextColor(31, 71, 61) // Emerald / Safe
+        doc.setTextColor(43, 76, 63) // Eucalyptus / Safe
       } else {
-        doc.setTextColor(72, 61, 118) // Royal purple
+        doc.setTextColor(196, 109, 78) // Warm clay moderate
       }
       doc.text(data.safeStatus, 135, 76)
 
@@ -271,16 +271,16 @@ export function DownloadReportButton({ data }: { data: ReportData }) {
         type="button"
         onClick={handleDownloadClick}
         disabled={downloading}
-        className="inline-flex items-center gap-2 rounded-xl bg-[#483D76] px-4 py-2.5 text-sm font-semibold text-[#F5F3F8] shadow-sm transition hover:bg-[#372E5A] active:scale-[0.98] disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-full bg-[#2B4C3F] px-5 py-2.5 text-sm font-medium text-[#FAF8F4] shadow-sm transition hover:bg-[#203A30] active:scale-[0.98] disabled:opacity-50"
       >
         {downloaded ? (
           <>
-            <Check className="h-4 w-4 text-emerald-300" />
+            <Check className="h-4 w-4 text-[#C6D8CE]" />
             Report Downloaded!
           </>
         ) : downloading ? (
           <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF8F4] border-t-transparent" />
             Generating PDF...
           </>
         ) : (
@@ -293,15 +293,15 @@ export function DownloadReportButton({ data }: { data: ReportData }) {
 
       {/* Age Prompt Modal if user wants to specify/confirm age */}
       {showAgePrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-3xl border border-[#D3CCE2] bg-white p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-[#221C35]">Enter Patient Age for Report</h3>
-            <p className="mt-1 text-xs text-[#554E6B]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1D2621]/45 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-3xl border border-[#E5DFD5] bg-[#FAF8F4] p-6 shadow-2xl">
+            <h3 className="font-heading text-lg font-medium text-[#1D2621]">Enter Patient Age for Report</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#4C5851]">
               Your age will be included on your official Destiny care report alongside your name, date, safe status, and score.
             </p>
 
             <div className="mt-4">
-              <label htmlFor="patient-age-input" className="block text-xs font-semibold text-[#221C35]">
+              <label htmlFor="patient-age-input" className="block text-xs font-medium text-[#1D2621]">
                 Age in years
               </label>
               <input
@@ -312,23 +312,23 @@ export function DownloadReportButton({ data }: { data: ReportData }) {
                 value={customAge}
                 onChange={(e) => setCustomAge(e.target.value)}
                 placeholder="e.g. 24"
-                className="mt-1 h-11 w-full rounded-xl border border-[#D3CCE2] bg-[#F5F3F8] px-3 text-sm text-[#221C35] focus:outline-none focus:ring-2 focus:ring-[#483D76]/20"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm text-[#1D2621] focus:border-[#2B4C3F] focus:outline-none focus:ring-2 focus:ring-[#2B4C3F]/15"
                 autoFocus
               />
             </div>
 
-            <div className="mt-5 flex gap-2.5 justify-end">
+            <div className="mt-5 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => generateAndDownload(customAge)}
-                className="rounded-xl border border-[#D3CCE2] px-3.5 py-2 text-xs font-semibold text-[#554E6B] hover:bg-[#F5F3F8]"
+                className="rounded-full border border-[#E5DFD5] bg-white px-4 py-2 text-xs font-medium text-[#4C5851] transition hover:bg-[#F2EFE9]"
               >
                 Skip Age
               </button>
               <button
                 type="button"
                 onClick={() => generateAndDownload(customAge)}
-                className="rounded-xl bg-[#483D76] px-4 py-2 text-xs font-semibold text-[#F5F3F8] hover:bg-[#372E5A]"
+                className="rounded-full bg-[#2B4C3F] px-5 py-2 text-xs font-medium text-[#FAF8F4] transition hover:bg-[#203A30]"
               >
                 Download PDF
               </button>

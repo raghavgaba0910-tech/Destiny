@@ -39,21 +39,21 @@ export function DownloadSessionReportButton({ data }: { data: SessionReportData 
       }) + ' IST'
 
       // Header
-      doc.setFillColor(34, 28, 53)
+      doc.setFillColor(43, 76, 63)
       doc.rect(0, 0, 210, 32, 'F')
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(20)
-      doc.setTextColor(245, 243, 248)
+      doc.setTextColor(250, 248, 244)
       doc.text('Destiny.', 15, 18)
 
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(10)
-      doc.setTextColor(213, 206, 236)
+      doc.setTextColor(228, 237, 232)
       doc.text('Session Summary & Care Attendance Record', 15, 26)
 
       doc.setFontSize(8)
-      doc.setTextColor(189, 105, 153)
+      doc.setTextColor(247, 234, 228)
       doc.text('CONFIDENTIAL RECORD', 155, 18)
 
       // Info Card
@@ -146,21 +146,21 @@ export function DownloadSessionReportButton({ data }: { data: SessionReportData 
       type="button"
       onClick={handleDownload}
       disabled={downloading}
-      className="inline-flex items-center gap-1.5 rounded-xl border border-[#D3CCE2] bg-white px-3.5 py-2 text-xs font-semibold text-[#221C35] shadow-xs transition hover:bg-[#F5F3F8] active:scale-[0.98]"
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DFD5] bg-white px-4 py-2 text-xs font-medium text-[#1D2621] shadow-2xs transition hover:border-[#2B4C3F] hover:bg-[#FAF8F4] active:scale-[0.98]"
     >
       {downloaded ? (
         <>
-          <Check className="h-3.5 w-3.5 text-emerald-600" />
+          <Check className="h-3.5 w-3.5 text-[#2B4C3F]" />
           Downloaded
         </>
       ) : downloading ? (
         <>
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#483D76] border-t-transparent" />
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#2B4C3F] border-t-transparent" />
           Preparing...
         </>
       ) : (
         <>
-          <Download className="h-3.5 w-3.5 text-[#483D76]" />
+          <Download className="h-3.5 w-3.5 text-[#2B4C3F]" />
           Download Session Summary
         </>
       )}

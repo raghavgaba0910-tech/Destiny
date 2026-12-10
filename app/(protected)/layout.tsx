@@ -10,12 +10,20 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const isAdmin = session.user.role === 'ADMIN'
 
   return (
-    <div className="min-h-screen bg-[#F5F3F8]">
-      <div className="print:hidden"><Sidebar name={session.user.name ?? 'Destiny member'} email={session.user.email ?? ''} role={session.user.role} /></div>
-      <main className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-[264px]">
+    <div className="min-h-screen bg-[#FAF8F4]">
+      <div className="print:hidden">
+        <Sidebar
+          name={session.user.name ?? 'Destiny member'}
+          email={session.user.email ?? ''}
+          role={session.user.role}
+        />
+      </div>
+      <main className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-[272px]">
         {children}
       </main>
-      <div className="print:hidden"><BottomNav professional={isProfessional} admin={isAdmin} /></div>
+      <div className="print:hidden">
+        <BottomNav professional={isProfessional} admin={isAdmin} />
+      </div>
     </div>
   )
 }

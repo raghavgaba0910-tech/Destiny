@@ -1,16 +1,31 @@
-interface Props { name: string; size?: 'sm' | 'md' | 'lg' }
+interface Props {
+  name: string
+  size?: 'sm' | 'md' | 'lg'
+}
+
 export function GradientAvatar({ name, size = 'md' }: Props) {
-  const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-  const colors = [
-    'from-violet-500 to-indigo-500',
-    'from-teal-500 to-indigo-500',
-    'from-coral-400 to-violet-500',
-    'from-indigo-500 to-teal-500',
+  const initials = name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+  const palettes = [
+    'bg-[#2B4C3F] text-[#FAF8F4]',
+    'bg-[#3F6154] text-[#FAF8F4]',
+    'bg-[#7D5A4B] text-[#FAF8F4]',
+    'bg-[#4F635B] text-[#FAF8F4]',
   ]
-  const colorIndex = name.charCodeAt(0) % colors.length
-  const sizeMap = { sm: 'h-10 w-10 text-sm', md: 'h-16 w-16 text-xl', lg: 'h-24 w-24 text-3xl' }
+  const colorIndex = name.charCodeAt(0) % palettes.length
+  const sizeMap = {
+    sm: 'h-10 w-10 text-sm',
+    md: 'h-16 w-16 text-xl',
+    lg: 'h-20 w-20 text-2xl sm:h-24 sm:w-24 sm:text-3xl',
+  }
   return (
-    <div className={`rounded-full bg-gradient-to-br ${colors[colorIndex]} flex items-center justify-center font-heading font-bold text-white ${sizeMap[size]}`}>
+    <div
+      className={`flex shrink-0 items-center justify-center rounded-full font-heading font-semibold tracking-tight ring-1 ring-[#E5DFD5] ${palettes[colorIndex]} ${sizeMap[size]}`}
+    >
       {initials}
     </div>
   )

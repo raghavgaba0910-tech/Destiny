@@ -25,7 +25,11 @@ type Ticket = {
   adminResponse: string | null
   createdAt: string
   requester: { name: string; email: string; role: string }
-  relatedAppointment: { patientName: string; slot: { startTime: string }; professional: { user: { name: string } } } | null
+  relatedAppointment: {
+    patientName: string
+    slot: { startTime: string }
+    professional: { user: { name: string } }
+  } | null
   relatedOrder: { total: number; status: string; createdAt: string } | null
   relatedAssessment: { type: string; severity: string; createdAt: string } | null
 }
@@ -43,7 +47,13 @@ const categoryLabels: Record<string, string> = {
   OTHER: 'Other',
 }
 
-export function AdminConsole({ applications, tickets }: { applications: Application[]; tickets: Ticket[] }) {
+export function AdminConsole({
+  applications,
+  tickets,
+}: {
+  applications: Application[]
+  tickets: Ticket[]
+}) {
   const router = useRouter()
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [responses, setResponses] = useState<Record<string, string>>({})
@@ -58,9 +68,11 @@ export function AdminConsole({ applications, tickets }: { applications: Applicat
     try {
       const response = await fetch('/api/admin/email-test', { method: 'POST' })
       const body = await response.json()
-      setMessage(response.ok
-        ? body.message
-        : body.error || 'SMTP test failed. Check the deployment logs and email settings.')
+      setMessage(
+        response.ok
+          ? body.message
+          : body.error || 'SMTP test failed. Check the deployment logs and email settings.'
+      )
     } catch {
       setMessage('SMTP test request failed. Check your connection and try again.')
     } finally {
@@ -83,7 +95,9 @@ export function AdminConsole({ applications, tickets }: { applications: Applicat
         return
       }
       if (decision === 'APPROVE') {
-        setMessage(`Approved ${body.professionalCode}. ${body.emailMessage} (Temporary password: ${body.temporaryPassword})`)
+        setMessage(
+          `Approved ${body.professionalCode}. ${body.emailMessage} (Temporary password: ${body.temporaryPassword})`
+        )
       } else {
         setMessage('Application rejected. The applicant may submit a new application.')
       }
@@ -121,42 +135,217 @@ export function AdminConsole({ applications, tickets }: { applications: Applicat
     }
   }
 
-  return <div className="space-y-8">
-    {message && <p role="status" className="rounded-xl border border-[#D3CCE2] bg-[#EBE4F2] p-3 text-sm text-[#483D76]">{message}</p>}
-    <section className="rounded-3xl border border-[#D3CCE2] bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold text-[#221C35]">Professional applications</h2><p className="mt-1 text-sm text-[#554E6B]">Review uploaded licenses before creating a professional account.</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-[#EBE4F2] px-3 py-1 text-xs font-semibold text-[#483D76]">{applications.length} pending</span><button type="button" disabled={testingEmail} onClick={() => void sendEmailTest()} className="rounded-lg border border-[#D3CCE2] px-3 py-2 text-xs font-semibold text-[#221C35] transition hover:bg-[#F5F3F8] disabled:opacity-50">{testingEmail ? 'Sending test…' : 'Send test email'}</button></div></div>
-      <div className="mt-5 space-y-4">
-        {applications.map((application) => <article key={application.id} className="rounded-2xl border border-[#D3CCE2] p-4">
-          <div className="grid gap-4 md:grid-cols-[1fr_220px]">
-            <div><h3 className="font-semibold text-[#221C35]">{application.name} · {application.type.toLowerCase()}</h3><p className="mt-1 text-sm text-[#554E6B]">{application.gender} · {application.experience} years experience</p><p className="mt-1 text-sm text-[#554E6B]">{application.email} · {application.phoneNumber}</p><p className="mt-1 text-xs text-[#766F8C]">Submitted {new Date(application.createdAt).toLocaleString('en-IN')}</p></div>
-            <a href={application.licenseImage} target="_blank" rel="noreferrer" aria-label={`${application.name}'s license image`} className="block overflow-hidden rounded-xl border border-[#D3CCE2] bg-[#F5F3F8]"><Image src={application.licenseImage} alt="Uploaded professional license" width={220} height={144} unoptimized className="h-36 w-full object-contain" /></a>
+  return (
+    <div className="space-y-8 text-[#1D2621]">
+      {message && (
+        <p
+          role="status"
+          className="rounded-xl border border-[#C6D8CE] bg-[#E4EDE8] p-3.5 text-sm text-[#2B4C3F]"
+        >
+          {message}
+        </p>
+      )}
+      <section className="rounded-3xl border border-[#E5DFD5] bg-white p-5 shadow-2xs sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-xl font-normal text-[#1D2621]">
+              Professional applications
+            </h2>
+            <p className="mt-1 text-sm text-[#4C5851]">
+              Review uploaded licenses before creating a professional account.
+            </p>
           </div>
-          <p className="mt-2 text-xs text-[#766F8C]">License image type: {application.licenseMimeType}</p>
-          <label className="mt-3 block text-xs font-medium text-[#221C35]">Review note<input maxLength={1000} value={notes[application.id] ?? ''} onChange={(event) => setNotes({ ...notes, [application.id]: event.target.value })} className="mt-1 h-10 w-full rounded-lg border border-[#D3CCE2] bg-white px-3 text-sm text-[#221C35] focus:border-[#483D76] focus:outline-none" /></label>
-          <div className="mt-3 flex gap-2"><button disabled={Boolean(busyId)} onClick={() => void review(application.id, 'APPROVE')} className="rounded-lg bg-[#483D76] px-4 py-2 text-sm font-semibold text-[#F5F3F8] transition hover:bg-[#372E5A] disabled:opacity-50">{busyId === application.id ? 'Reviewing…' : 'Approve and create account'}</button><button disabled={Boolean(busyId)} onClick={() => void review(application.id, 'REJECT')} className="rounded-lg border border-rose-200 bg-[#FBECEF] px-4 py-2 text-sm font-semibold text-[#6B3346] hover:bg-rose-100 disabled:opacity-50">Reject</button></div>
-        </article>)}
-        {!applications.length && <p className="rounded-xl border border-dashed border-[#D3CCE2] p-5 text-center text-sm text-[#554E6B]">No applications are awaiting review.</p>}
-      </div>
-    </section>
-    <section className="rounded-3xl border border-[#D3CCE2] bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold text-[#221C35]">Help desk</h2><p className="mt-1 text-sm text-[#554E6B]">Client and professional questions are collected here.</p></div><span className="rounded-full bg-[#EBE4F2] px-3 py-1 text-xs font-semibold text-[#483D76]">{tickets.length} ticket(s)</span></div>
-      <div className="mt-5 space-y-4">
-        {tickets.map((ticket) => <article key={ticket.id} className="rounded-2xl border border-[#D3CCE2] p-4">
-          <div className="flex flex-wrap justify-between gap-2"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#BD6999]">{categoryLabels[ticket.category] ?? ticket.category.replaceAll('_', ' ')}</p><h3 className="mt-1 font-semibold text-[#221C35]">{ticket.subject}</h3></div><span className="text-xs text-[#766F8C]">{ticket.status.replaceAll('_', ' ')}</span></div>
-          <p className="mt-2 whitespace-pre-wrap text-sm text-[#554E6B]">{ticket.message}</p>
-          {ticket.relatedAppointment && <p className="mt-2 text-xs text-[#483D76]">Linked session: {ticket.relatedAppointment.patientName} · {ticket.relatedAppointment.professional.user.name} · {new Date(ticket.relatedAppointment.slot.startTime).toLocaleString('en-IN')}</p>}
-          {ticket.relatedOrder && <p className="mt-2 text-xs text-[#483D76]">Linked pharmacy order: ₹{ticket.relatedOrder.total} · {ticket.relatedOrder.status.toLowerCase()} · {new Date(ticket.relatedOrder.createdAt).toLocaleDateString('en-IN')}</p>}
-          {ticket.relatedAssessment && <p className="mt-2 text-xs text-[#483D76]">Linked assessment: {ticket.relatedAssessment.type.toLowerCase()} · {ticket.relatedAssessment.severity} · {new Date(ticket.relatedAssessment.createdAt).toLocaleDateString('en-IN')}</p>}
-          <p className="mt-2 text-xs text-[#766F8C]">{ticket.requester.name} · {ticket.requester.email} · {ticket.requester.role.toLowerCase()} · {new Date(ticket.createdAt).toLocaleString('en-IN')}</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-[180px_1fr_auto]">
-            <select aria-label="Support ticket status" value={statuses[ticket.id] ?? ticket.status} onChange={(event) => setStatuses({ ...statuses, [ticket.id]: event.target.value })} className="h-10 rounded-lg border border-[#D3CCE2] bg-white px-3 text-sm text-[#221C35]"><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="RESOLVED">Resolved</option></select>
-            <input maxLength={2000} aria-label="Admin response" value={responses[ticket.id] ?? ticket.adminResponse ?? ''} onChange={(event) => setResponses({ ...responses, [ticket.id]: event.target.value })} placeholder="Response for the requester" className="h-10 rounded-lg border border-[#D3CCE2] px-3 text-sm text-[#221C35] focus:border-[#483D76] focus:outline-none" />
-            <button disabled={Boolean(busyId)} onClick={() => void updateTicket(ticket.id)} className="rounded-lg bg-[#483D76] px-4 py-2 text-sm font-semibold text-[#F5F3F8] transition hover:bg-[#372E5A] disabled:opacity-50">Save response</button>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-[#E4EDE8] px-3 py-1 text-xs font-semibold text-[#2B4C3F]">
+              {applications.length} pending
+            </span>
+            <button
+              type="button"
+              disabled={testingEmail}
+              onClick={() => void sendEmailTest()}
+              className="rounded-full border border-[#E5DFD5] px-4 py-2 text-xs font-medium text-[#1D2621] transition hover:bg-[#FAF8F4] disabled:opacity-50"
+            >
+              {testingEmail ? 'Sending test…' : 'Send test email'}
+            </button>
           </div>
-          <p className="mt-2 text-xs font-medium text-[#483D76]">Your issue will be resolved as soon as possible.</p>
-        </article>)}
-        {!tickets.length && <p className="rounded-xl border border-dashed border-[#D3CCE2] p-5 text-center text-sm text-[#554E6B]">No help desk tickets have been filed.</p>}
-      </div>
-    </section>
-  </div>
+        </div>
+        <div className="mt-5 space-y-4">
+          {applications.map((application) => (
+            <article
+              key={application.id}
+              className="rounded-2xl border border-[#E5DFD5] bg-[#FAF8F4] p-4"
+            >
+              <div className="grid gap-4 md:grid-cols-[1fr_220px]">
+                <div>
+                  <h3 className="font-semibold text-[#1D2621]">
+                    {application.name} · {application.type.toLowerCase()}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#4C5851]">
+                    {application.gender} · {application.experience} years experience
+                  </p>
+                  <p className="mt-1 text-sm text-[#4C5851]">
+                    {application.email} · {application.phoneNumber}
+                  </p>
+                  <p className="mt-1 text-xs text-[#6E7B73]">
+                    Submitted {new Date(application.createdAt).toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <a
+                  href={application.licenseImage}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${application.name}'s license image`}
+                  className="block overflow-hidden rounded-xl border border-[#E5DFD5] bg-white"
+                >
+                  <Image
+                    src={application.licenseImage}
+                    alt="Uploaded professional license"
+                    width={220}
+                    height={144}
+                    unoptimized
+                    className="h-36 w-full object-contain"
+                  />
+                </a>
+              </div>
+              <p className="mt-2 text-xs text-[#6E7B73]">
+                License image type: {application.licenseMimeType}
+              </p>
+              <label className="mt-3 block text-xs font-medium text-[#1D2621]">
+                Review note
+                <input
+                  maxLength={1000}
+                  value={notes[application.id] ?? ''}
+                  onChange={(event) =>
+                    setNotes({ ...notes, [application.id]: event.target.value })
+                  }
+                  className="mt-1 h-10 w-full rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm text-[#1D2621] focus:border-[#2B4C3F] focus:outline-none"
+                />
+              </label>
+              <div className="mt-3 flex gap-2">
+                <button
+                  disabled={Boolean(busyId)}
+                  onClick={() => void review(application.id, 'APPROVE')}
+                  className="rounded-full bg-[#2B4C3F] px-5 py-2 text-sm font-medium text-[#FAF8F4] transition hover:bg-[#203A30] disabled:opacity-50"
+                >
+                  {busyId === application.id ? 'Reviewing…' : 'Approve and create account'}
+                </button>
+                <button
+                  disabled={Boolean(busyId)}
+                  onClick={() => void review(application.id, 'REJECT')}
+                  className="rounded-full border border-[#DFC0B4] bg-[#FBF2EE] px-5 py-2 text-sm font-medium text-[#7D3B26] transition hover:bg-[#F7EAE4] disabled:opacity-50"
+                >
+                  Reject
+                </button>
+              </div>
+            </article>
+          ))}
+          {!applications.length && (
+            <p className="rounded-xl border border-dashed border-[#E5DFD5] p-5 text-center text-sm text-[#4C5851]">
+              No applications are awaiting review.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-[#E5DFD5] bg-white p-5 shadow-2xs sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-xl font-normal text-[#1D2621]">Help desk</h2>
+            <p className="mt-1 text-sm text-[#4C5851]">
+              Client and professional questions are collected here.
+            </p>
+          </div>
+          <span className="rounded-full bg-[#E4EDE8] px-3 py-1 text-xs font-semibold text-[#2B4C3F]">
+            {tickets.length} ticket(s)
+          </span>
+        </div>
+        <div className="mt-5 space-y-4">
+          {tickets.map((ticket) => (
+            <article
+              key={ticket.id}
+              className="rounded-2xl border border-[#E5DFD5] bg-[#FAF8F4] p-4"
+            >
+              <div className="flex flex-wrap justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#C46D4E]">
+                    {categoryLabels[ticket.category] ?? ticket.category.replaceAll('_', ' ')}
+                  </p>
+                  <h3 className="mt-1 font-semibold text-[#1D2621]">{ticket.subject}</h3>
+                </div>
+                <span className="text-xs font-medium text-[#6E7B73]">
+                  {ticket.status.replaceAll('_', ' ')}
+                </span>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-[#4C5851]">{ticket.message}</p>
+              {ticket.relatedAppointment && (
+                <p className="mt-2 text-xs text-[#2B4C3F]">
+                  Linked session: {ticket.relatedAppointment.patientName} ·{' '}
+                  {ticket.relatedAppointment.professional.user.name} ·{' '}
+                  {new Date(ticket.relatedAppointment.slot.startTime).toLocaleString('en-IN')}
+                </p>
+              )}
+              {ticket.relatedOrder && (
+                <p className="mt-2 text-xs text-[#2B4C3F]">
+                  Linked pharmacy order: ₹{ticket.relatedOrder.total} ·{' '}
+                  {ticket.relatedOrder.status.toLowerCase()} ·{' '}
+                  {new Date(ticket.relatedOrder.createdAt).toLocaleDateString('en-IN')}
+                </p>
+              )}
+              {ticket.relatedAssessment && (
+                <p className="mt-2 text-xs text-[#2B4C3F]">
+                  Linked assessment: {ticket.relatedAssessment.type.toLowerCase()} ·{' '}
+                  {ticket.relatedAssessment.severity} ·{' '}
+                  {new Date(ticket.relatedAssessment.createdAt).toLocaleDateString('en-IN')}
+                </p>
+              )}
+              <p className="mt-2 text-xs text-[#6E7B73]">
+                {ticket.requester.name} · {ticket.requester.email} ·{' '}
+                {ticket.requester.role.toLowerCase()} ·{' '}
+                {new Date(ticket.createdAt).toLocaleString('en-IN')}
+              </p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-[180px_1fr_auto]">
+                <select
+                  aria-label="Support ticket status"
+                  value={statuses[ticket.id] ?? ticket.status}
+                  onChange={(event) =>
+                    setStatuses({ ...statuses, [ticket.id]: event.target.value })
+                  }
+                  className="h-10 rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm text-[#1D2621]"
+                >
+                  <option value="OPEN">Open</option>
+                  <option value="IN_PROGRESS">In progress</option>
+                  <option value="RESOLVED">Resolved</option>
+                </select>
+                <input
+                  maxLength={2000}
+                  aria-label="Admin response"
+                  value={responses[ticket.id] ?? ticket.adminResponse ?? ''}
+                  onChange={(event) =>
+                    setResponses({ ...responses, [ticket.id]: event.target.value })
+                  }
+                  placeholder="Response for the requester"
+                  className="h-10 rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm text-[#1D2621] focus:border-[#2B4C3F] focus:outline-none"
+                />
+                <button
+                  disabled={Boolean(busyId)}
+                  onClick={() => void updateTicket(ticket.id)}
+                  className="rounded-full bg-[#2B4C3F] px-5 py-2 text-sm font-medium text-[#FAF8F4] transition hover:bg-[#203A30] disabled:opacity-50"
+                >
+                  Save response
+                </button>
+              </div>
+              <p className="mt-2 text-xs font-medium text-[#2B4C3F]">
+                Your issue will be resolved as soon as possible.
+              </p>
+            </article>
+          ))}
+          {!tickets.length && (
+            <p className="rounded-xl border border-dashed border-[#E5DFD5] p-5 text-center text-sm text-[#4C5851]">
+              No help desk tickets have been filed.
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
+  )
 }

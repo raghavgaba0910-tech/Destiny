@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import nodemailer from 'nodemailer'
 
@@ -26,12 +27,21 @@ export class MailDeliveryError extends Error {
 }
 
 async function saveMailPreview(mail: MailMessage): Promise<string> {
-  const previewDir = process.env.MAIL_PREVIEW_DIR || '.mail-previews'
   const safeId = mail.id.replace(/[^a-zA-Z0-9_-]/g, '_')
-  const filename = path.join(previewDir, `${safeId}.html`)
-  await fs.mkdir(previewDir, { recursive: true })
-  await fs.writeFile(filename, mail.html, 'utf-8')
-  return filename
+  const preferredDir = process.env.MAIL_PREVIEW_DIR || '.mail-previews'
+  try {
+    const filename = path.join(preferredDir, `${safeId}.html`)
+    await fs.mkdir(preferredDir, { recursive: true })
+    await fs.writeFile(filename, mail.html, 'utf-8')
+    return filename
+  } catch {
+    // Serverless runtimes (e.g. Netlify Functions) have a read-only bundle directory; fall back to /tmp.
+    const fallbackDir = path.join(os.tmpdir(), 'destiny-mail-previews')
+    const filename = path.join(fallbackDir, `${safeId}.html`)
+    await fs.mkdir(fallbackDir, { recursive: true })
+    await fs.writeFile(filename, mail.html, 'utf-8')
+    return filename
+  }
 }
 
 function escapeHtml(value: string): string {
@@ -71,9 +81,9 @@ function getMailTransport() {
       tls: {
         rejectUnauthorized: false,
       },
-      connectionTimeout: 15_000,
-      greetingTimeout: 15_000,
-      socketTimeout: 30_000,
+      connectionTimeout: 5_000,
+      greetingTimeout: 5_000,
+      socketTimeout: 10_000,
     }),
   }
 }

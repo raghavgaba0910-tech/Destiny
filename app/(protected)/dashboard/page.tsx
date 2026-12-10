@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { auth } from '@/auth'
 import { db } from '@/lib/db'
+import { getCachedFeaturedProfessionals } from '@/lib/cached-queries'
 import { redirect } from 'next/navigation'
 import { format } from 'date-fns'
 import {
@@ -35,6 +36,16 @@ const timeFormat = new Intl.DateTimeFormat('en-IN', {
   minute: '2-digit',
 })
 
+const monthShortFormat = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  month: 'short',
+})
+
+const dayNumFormat = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+})
+
 const assessmentTitle: Record<string, string> = {
   DEPRESSION: 'Low Mood & Energy',
   ANXIETY: 'Anxiety & Worry',
@@ -49,41 +60,71 @@ export default async function DashboardPage() {
     redirect(session.user.role === 'ADMIN' ? '/admin' : '/pro')
   }
 
-  const [appointments, latestAssessment, checkins, completedCount, professionals] =
-    await Promise.all([
-      db.appointment.findMany({
-        where: {
-          patientId: session.user.id,
-          status: 'UPCOMING',
-          slot: { startTime: { gte: new Date() } },
-        },
-        include: {
-          slot: true,
-          professional: { include: { user: { select: { name: true } } } },
-        },
-        orderBy: { slot: { startTime: 'asc' } },
-        take: 2,
-      }),
-      db.assessment.findFirst({
-        where: { userId: session.user.id },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true, type: true, severity: true, score: true, createdAt: true },
-      }),
-      db.checkIn.findMany({
-        where: { userId: session.user.id },
-        orderBy: { date: 'desc' },
-        take: 7,
-      }),
-      db.appointment.count({
-        where: { patientId: session.user.id, status: 'COMPLETED' },
-      }),
-      db.professional.findMany({
-        where: { type: { in: ['THERAPIST', 'PSYCHIATRIST'] }, isApproved: true },
-        include: { user: { select: { name: true } } },
-        orderBy: [{ rating: 'desc' }, { pricePerSession: 'asc' }],
-        take: 3,
-      }),
-    ])
+  const [
+    appointmentsResult,
+    latestAssessmentResult,
+    checkinsResult,
+    completedCountResult,
+    professionalsResult,
+  ] = await Promise.allSettled([
+    db.appointment.findMany({
+      where: {
+        patientId: session.user.id,
+        status: 'UPCOMING',
+        slot: { startTime: { gte: new Date() } },
+      },
+      select: {
+        id: true,
+        slot: { select: { startTime: true } },
+        professional: { select: { user: { select: { name: true } } } },
+      },
+      orderBy: { slot: { startTime: 'asc' } },
+      take: 2,
+    }),
+    db.assessment.findFirst({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, type: true, severity: true, score: true, createdAt: true },
+    }),
+    db.checkIn.findMany({
+      where: { userId: session.user.id },
+      orderBy: { date: 'desc' },
+      take: 7,
+    }),
+    db.appointment.count({
+      where: { patientId: session.user.id, status: 'COMPLETED' },
+    }),
+    getCachedFeaturedProfessionals(),
+  ])
+
+  const userQueryResults = [
+    appointmentsResult,
+    latestAssessmentResult,
+    checkinsResult,
+    completedCountResult,
+  ]
+  if (userQueryResults.every((result) => result.status === 'rejected')) {
+    console.error('[Dashboard] All user queries failed:', appointmentsResult.status === 'rejected' ? appointmentsResult.reason : 'Unknown error')
+    throw new Error('Unable to connect to the database for your dashboard.')
+  }
+
+  for (const [label, result] of [
+    ['appointments', appointmentsResult],
+    ['latestAssessment', latestAssessmentResult],
+    ['checkins', checkinsResult],
+    ['completedCount', completedCountResult],
+    ['professionals', professionalsResult],
+  ] as const) {
+    if (result.status === 'rejected') {
+      console.error(`[Dashboard] Partial query failed (${label}):`, result.reason)
+    }
+  }
+
+  const appointments = appointmentsResult.status === 'fulfilled' ? appointmentsResult.value : []
+  const latestAssessment = latestAssessmentResult.status === 'fulfilled' ? latestAssessmentResult.value : null
+  const checkins = checkinsResult.status === 'fulfilled' ? checkinsResult.value : []
+  const completedCount = completedCountResult.status === 'fulfilled' ? completedCountResult.value : 0
+  const professionals = professionalsResult.status === 'fulfilled' ? professionalsResult.value : []
 
   const displayName = session.user.name?.trim().split(/\s+/)[0] || 'there'
   const hour = Number(
@@ -311,10 +352,10 @@ export default async function DashboardPage() {
                     <div className="flex items-center gap-3.5">
                       <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl border border-[#D3CCE2] bg-[#F5F3F8] text-center shadow-xs">
                         <span className="text-[10px] font-bold uppercase text-[#483D76]">
-                          {format(app.slot.startTime, 'MMM')}
+                          {monthShortFormat.format(app.slot.startTime)}
                         </span>
                         <span className="text-base font-bold text-[#221C35]">
-                          {format(app.slot.startTime, 'd')}
+                          {dayNumFormat.format(app.slot.startTime)}
                         </span>
                       </div>
                       <div>

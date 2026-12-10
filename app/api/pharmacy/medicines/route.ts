@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { db } from '@/lib/db'
+import { getCachedMedicines } from '@/lib/cached-queries'
 
 export async function GET() {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 })
   if (session.user.role !== 'PATIENT') return NextResponse.json({ error: 'Client sign-in required.' }, { status: 403 })
   const [medicines, prescriptions, orders] = await Promise.all([
-    db.medicine.findMany({ orderBy: [{ type: 'asc' }, { name: 'asc' }] }),
+    getCachedMedicines(),
     db.prescription.findMany({
       where: { patientId: session.user.id },
       include: {

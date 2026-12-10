@@ -14,7 +14,11 @@ export default function ProtectedError({
 }) {
   useEffect(() => {
     try {
-      console.error('[Destiny Protected Route Error]:', error instanceof Error ? error.message : error)
+      console.error(
+        '[Destiny Protected Route Error]:',
+        error instanceof Error ? error.message : error,
+        error?.digest ? `(digest: ${error.digest})` : ''
+      )
     } catch {}
   }, [error])
 
@@ -36,6 +40,12 @@ export default function ProtectedError({
         We encountered a temporary server or database hiccup while retrieving your care space.
         Please try again in a moment.
       </p>
+
+      {error?.digest && (
+        <p className="mt-2 font-mono text-[11px] text-[#766F8C]">
+          Reference ID: {error.digest}
+        </p>
+      )}
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button

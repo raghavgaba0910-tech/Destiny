@@ -1,8 +1,10 @@
 import { randomBytes } from 'node:crypto'
+import { revalidateTag } from 'next/cache'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { auth } from '@/auth'
 import { db } from '@/lib/db'
+import { CACHE_TAGS } from '@/lib/cached-queries'
 import { formatProfessionalCode } from '@/lib/professional-code'
 import { getTierPrice } from '@/lib/professional-pricing'
 import { createProfessionalSchedule } from '@/lib/professional-schedule'
@@ -116,6 +118,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     console.error('Professional approval failed:', error)
     return NextResponse.json({ error: 'The application could not be approved.' }, { status: 500 })
   }
+
+  revalidateTag(CACHE_TAGS.professionals)
 
   let emailDelivery: 'sent' | 'preview' | 'failed' = 'failed'
   let emailMessage = 'The account was approved, but email could not be delivered. Share the temporary password securely.'

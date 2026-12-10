@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BadgeCheck, BriefcaseBusiness, CalendarDays, Clock3, Globe2, HeartHandshake, ShieldCheck, Star, Video } from 'lucide-react'
 import { db } from '@/lib/db'
+import { getCachedProfessionalById } from '@/lib/cached-queries'
 import { auth } from '@/auth'
 import { BookingSection } from '@/components/destiny/BookingSection'
 import { GradientAvatar } from '@/components/destiny/GradientAvatar'
@@ -11,11 +12,22 @@ const priceFormat = new Intl.NumberFormat('en-IN')
 export default async function ProfessionalProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const session = await auth()
-  const professional = await db.professional.findFirst({ where: { id, isApproved: true }, include: { user: { select: { name: true } } } })
+  const isPatient = session?.user?.role === 'PATIENT' && Boolean(session.user.id)
+  const [professional, latestAssessment, initialSlots] = await Promise.all([
+    getCachedProfessionalById(id),
+    isPatient && session?.user?.id
+      ? db.assessment.findFirst({ where: { userId: session.user.id }, select: { id: true } })
+      : Promise.resolve(null),
+    isPatient
+      ? db.slot.findMany({
+          where: { professionalId: id, professional: { isApproved: true }, isBooked: false, startTime: { gte: new Date() } },
+          select: { id: true, startTime: true },
+          orderBy: { startTime: 'asc' },
+          take: 40,
+        })
+      : Promise.resolve([]),
+  ])
   if (!professional) notFound()
-  const latestAssessment = session?.user?.role === 'PATIENT'
-    ? await db.assessment.findFirst({ where: { userId: session.user.id }, select: { id: true } })
-    : null
 
   const typeLabel = professional.type === 'PSYCHIATRIST' ? 'Psychiatrist' : professional.type === 'THERAPIST' ? 'Therapist' : 'Counsellor'
 
@@ -80,7 +92,7 @@ export default async function ProfessionalProfilePage({ params }: { params: Prom
 
         <aside className="lg:sticky lg:top-6">
           {session?.user?.role === 'PATIENT'
-            ? <BookingSection professionalId={professional.id} professionalName={professional.user.name} patientName={session.user.name} hasAssessment={Boolean(latestAssessment)} pricePerSession={professional.pricePerSession} />
+            ? <BookingSection professionalId={professional.id} professionalName={professional.user.name} patientName={session.user.name} hasAssessment={Boolean(latestAssessment)} pricePerSession={professional.pricePerSession} initialSlots={initialSlots.map((slot) => ({ id: slot.id, startTime: slot.startTime.toISOString() }))} />
             : <div className="rounded-2xl border border-[#D3CCE2] bg-white p-5 text-sm leading-6 text-[#554E6B]">Appointments can be booked from a client account.</div>}
           <p className="mt-3 text-center text-[10px] leading-4 text-[#766F8C]">Session fee: ₹{priceFormat.format(professional.pricePerSession)}. Payment is not collected here.</p>
         </aside>

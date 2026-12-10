@@ -35,15 +35,15 @@ function getDateKey(value: string) {
   return dateKeyFormat.format(new Date(value))
 }
 
-export function BookingSection({ professionalId, professionalName, patientName, hasAssessment, pricePerSession }: { professionalId: string; professionalName: string; patientName: string; hasAssessment: boolean; pricePerSession: number }) {
-  const [slots, setSlots] = useState<Slot[]>([])
+export function BookingSection({ professionalId, professionalName, patientName, hasAssessment, pricePerSession, initialSlots }: { professionalId: string; professionalName: string; patientName: string; hasAssessment: boolean; pricePerSession: number; initialSlots?: Slot[] }) {
+  const [slots, setSlots] = useState<Slot[]>(initialSlots ?? [])
   const [selected, setSelected] = useState('')
-  const [selectedDay, setSelectedDay] = useState('')
+  const [selectedDay, setSelectedDay] = useState(() => initialSlots?.length ? getDateKey(initialSlots[0].startTime) : '')
   const [message, setMessage] = useState('')
   const [bookingId, setBookingId] = useState('')
   const [bookedSlot, setBookedSlot] = useState<Slot | null>(null)
   const [busy, setBusy] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialSlots)
   const [loadError, setLoadError] = useState('')
   const [intakeName, setIntakeName] = useState(patientName)
   const [intakeAge, setIntakeAge] = useState('')
@@ -75,7 +75,11 @@ export function BookingSection({ professionalId, professionalName, patientName, 
     }
   }, [professionalId])
 
-  useEffect(() => { void loadSlots() }, [loadSlots])
+  useEffect(() => {
+    if (!initialSlots) {
+      void loadSlots()
+    }
+  }, [initialSlots, loadSlots])
 
   const days = useMemo(() => {
     const grouped = new Map<string, Slot[]>()

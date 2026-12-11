@@ -1,5 +1,12 @@
 import LoginForm from '@/app/login/login-form'
 
-export default function ProfessionalLoginPage() {
-  return <LoginForm professional registered={false} />
+type ProfessionalLoginPageProps = {
+  searchParams: Promise<{ reset?: string }>
+}
+
+export default async function ProfessionalLoginPage({
+  searchParams,
+}: ProfessionalLoginPageProps) {
+  const params = await searchParams
+  return <LoginForm professional registered={false} reset={params.reset === 'true'} />
 }

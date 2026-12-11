@@ -28,6 +28,7 @@ const schema = z.object({
 type LoginFormProps = {
   professional: boolean
   registered: boolean
+  reset?: boolean
 }
 
 const professionalRoles = [
@@ -37,7 +38,7 @@ const professionalRoles = [
   { value: 'ADMIN', label: 'Admin' },
 ]
 
-export default function LoginForm({ professional, registered }: LoginFormProps) {
+export default function LoginForm({ professional, registered, reset = false }: LoginFormProps) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -143,6 +144,14 @@ export default function LoginForm({ professional, registered }: LoginFormProps) 
                     asked to change the temporary password at first sign-in.
                   </p>
                 </div>
+                {reset && (
+                  <p
+                    role="status"
+                    className="mt-5 rounded-2xl border border-[#C6D8CE] bg-[#E4EDE8] px-4 py-3 text-xs leading-5 text-[#2B4C3F]"
+                  >
+                    Your password has been updated. Sign in with your new password.
+                  </p>
+                )}
                 <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="email" className="text-xs font-medium text-[#1D2621]">
@@ -179,9 +188,19 @@ export default function LoginForm({ professional, registered }: LoginFormProps) 
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password" className="text-xs font-medium text-[#1D2621]">
-                      {role === 'ADMIN' ? 'Password' : 'Password or temporary password'}
-                    </Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password" className="text-xs font-medium text-[#1D2621]">
+                        {role === 'ADMIN' ? 'Password' : 'Password or temporary password'}
+                      </Label>
+                      {role !== 'ADMIN' && (
+                        <Link
+                          href="/forgot-password?portal=professional"
+                          className="text-xs font-medium text-[#2B4C3F] hover:underline"
+                        >
+                          Forgot password?
+                        </Link>
+                      )}
+                    </div>
                     <Input
                       id="password"
                       type="password"
@@ -326,6 +345,14 @@ export default function LoginForm({ professional, registered }: LoginFormProps) 
               Your client account is ready. Sign in to continue.
             </p>
           )}
+          {reset && (
+            <p
+              role="status"
+              className="mt-5 rounded-2xl border border-[#C6D8CE] bg-[#E4EDE8] px-4 py-3 text-xs leading-5 text-[#2B4C3F]"
+            >
+              Your password has been updated. Sign in with your new password.
+            </p>
+          )}
           <form onSubmit={(event) => void handleSubmit(event)} className="mt-8 space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-xs font-medium text-[#1D2621]">
@@ -343,9 +370,17 @@ export default function LoginForm({ professional, registered }: LoginFormProps) 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-xs font-medium text-[#1D2621]">
-                Password
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-xs font-medium text-[#1D2621]">
+                  Password
+                </Label>
+                <Link
+                  href="/forgot-password?portal=patient"
+                  className="text-xs font-medium text-[#2B4C3F] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Input
                 id="password"
                 type="password"

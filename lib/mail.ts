@@ -268,3 +268,33 @@ export async function sendProfessionalWelcome(professional: {
     html,
   })
 }
+
+export async function sendPasswordResetEmail(params: {
+  id: string
+  to: string
+  name: string
+  resetUrl: string
+}) {
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Reset your password — Destiny</title></head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background: #FAF8F4; color: #1D2621;">
+  <h1 style="margin:0 0 12px;">Destiny<span style="color:#C46D4E;">.</span></h1>
+  <h2 style="margin:0 0 16px;font-weight:500;">Reset your password</h2>
+  <p>Hello ${escapeHtml(params.name)},</p>
+  <p>We received a request to reset the password for your Destiny account. Use the button below to choose a new password. This link expires in 30 minutes.</p>
+  <p style="margin: 28px 0;">
+    <a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;background:#2B4C3F;color:#FAF8F4;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;">Choose a new password</a>
+  </p>
+  <p style="font-size:13px;color:#4C5851;">If the button doesn’t work, copy and paste this link into your browser:<br>${escapeHtml(params.resetUrl)}</p>
+  <p style="color:#6E7B73;font-size:12px;margin-top:24px;">If you did not request this, you can safely ignore this email — your password will remain unchanged.</p>
+</body>
+</html>`
+
+  return sendMailOrCreatePreview({
+    id: `password-reset-${params.id}-${Date.now()}`,
+    to: params.to,
+    subject: 'Reset your Destiny password',
+    html,
+  })
+}

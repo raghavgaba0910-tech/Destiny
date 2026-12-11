@@ -9,6 +9,8 @@ const PUBLIC_EXACT_PATHS = new Set([
   '/',
   '/login',
   '/register',
+  '/forgot-password',
+  '/reset-password',
   '/for-patients',
   '/for-professionals',
   '/professional-register',

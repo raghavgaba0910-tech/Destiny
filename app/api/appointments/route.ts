@@ -68,7 +68,13 @@ export async function POST(request: Request) {
     const appointment = await db.$transaction(async (tx) => {
       const slot = await tx.slot.findUnique({
         where: { id: parsed.data.slotId },
-        include: { professional: true },
+        select: {
+          id: true,
+          isBooked: true,
+          professionalId: true,
+          startTime: true,
+          professional: { select: { isApproved: true } },
+        },
       })
       if (!slot || !slot.professional.isApproved || slot.isBooked || slot.professionalId !== parsed.data.professionalId || slot.startTime <= new Date()) {
         throw new Error('SLOT_UNAVAILABLE')
@@ -78,13 +84,28 @@ export async function POST(request: Request) {
         data: { isBooked: true },
       })
       if (locked.count !== 1) throw new Error('SLOT_UNAVAILABLE')
-      const latestAssessment = parsed.data.shareAssessment
-        ? await tx.assessment.findFirst({
-            where: { userId: session.user.id },
-            orderBy: { createdAt: 'desc' },
-            select: { id: true },
-          })
-        : null
+      const [latestAssessment, existingUser] = await Promise.all([
+        parsed.data.shareAssessment
+          ? tx.assessment.findFirst({
+              where: { userId: session.user.id },
+              orderBy: { createdAt: 'desc' },
+              select: { id: true },
+            })
+          : Promise.resolve(null),
+        tx.user.findUnique({
+          where: { id: session.user.id },
+          select: { age: true, gender: true },
+        }),
+      ])
+      if (existingUser && (existingUser.age === null || existingUser.gender === null)) {
+        await tx.user.update({
+          where: { id: session.user.id },
+          data: {
+            age: existingUser.age ?? parsed.data.patientAge,
+            gender: existingUser.gender ?? parsed.data.patientGender,
+          },
+        })
+      }
       return tx.appointment.create({
         data: {
           patientId: session.user.id,
@@ -95,7 +116,18 @@ export async function POST(request: Request) {
           slotId: slot.id,
           sharedAssessmentId: latestAssessment?.id,
         },
-        include: { patient: true, professional: { include: { user: true } }, slot: true },
+        select: {
+          id: true,
+          patientName: true,
+          patient: { select: { email: true } },
+          professional: {
+            select: {
+              pricePerSession: true,
+              user: { select: { name: true } },
+            },
+          },
+          slot: { select: { startTime: true } },
+        },
       })
     })
     let emailDelivery: 'sent' | 'preview' | 'failed' = 'failed'

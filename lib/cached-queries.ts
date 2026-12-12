@@ -8,6 +8,8 @@ export const CACHE_TAGS = {
 } as const
 
 const isProd = process.env.NODE_ENV === 'production'
+const PROFESSIONALS_REVALIDATE_SECONDS = isProd ? 60 : 30
+const MEDICINES_REVALIDATE_SECONDS = isProd ? 300 : 120
 
 async function fetchFeaturedProfessionals() {
   return db.professional.findMany({
@@ -27,15 +29,15 @@ async function fetchFeaturedProfessionals() {
 const cachedFeaturedProfessionals = unstable_cache(
   fetchFeaturedProfessionals,
   ['featured-professionals'],
-  { revalidate: 60, tags: [CACHE_TAGS.professionals] }
+  { revalidate: PROFESSIONALS_REVALIDATE_SECONDS, tags: [CACHE_TAGS.professionals] }
 )
 
 /**
  * Featured therapists & psychiatrists for the patient dashboard.
- * Queries Supabase directly in local development; cached for 60s in production.
+ * Queries Supabase with short-lived tagged caching for snappy page transitions.
  */
 export async function getCachedFeaturedProfessionals() {
-  return isProd ? cachedFeaturedProfessionals() : fetchFeaturedProfessionals()
+  return cachedFeaturedProfessionals()
 }
 
 async function fetchProfessionalsDirectory(types: ProfType[], tier?: Tier, specialty?: string) {
@@ -66,21 +68,19 @@ async function fetchProfessionalsDirectory(types: ProfType[], tier?: Tier, speci
 const cachedProfessionalsDirectory = unstable_cache(
   fetchProfessionalsDirectory,
   ['professionals-directory'],
-  { revalidate: 60, tags: [CACHE_TAGS.professionals] }
+  { revalidate: PROFESSIONALS_REVALIDATE_SECONDS, tags: [CACHE_TAGS.professionals] }
 )
 
 /**
  * Directory listing for therapists/psychiatrists or counsellors.
- * Queries Supabase directly in local development; cached for 60s in production.
+ * Queries Supabase with short-lived tagged caching for snappy page transitions.
  */
 export async function getCachedProfessionalsDirectory(
   types: ProfType[],
   tier?: Tier,
   specialty?: string
 ) {
-  return isProd
-    ? cachedProfessionalsDirectory(types, tier, specialty)
-    : fetchProfessionalsDirectory(types, tier, specialty)
+  return cachedProfessionalsDirectory(types, tier, specialty)
 }
 
 async function fetchProfessionalById(id: string) {
@@ -103,16 +103,16 @@ async function fetchProfessionalById(id: string) {
 }
 
 const cachedProfessionalById = unstable_cache(fetchProfessionalById, ['professional-by-id'], {
-  revalidate: 60,
+  revalidate: PROFESSIONALS_REVALIDATE_SECONDS,
   tags: [CACHE_TAGS.professionals],
 })
 
 /**
  * Public profile details for an approved professional.
- * Queries Supabase directly in local development; cached for 60s in production.
+ * Queries Supabase with short-lived tagged caching for snappy page transitions.
  */
 export async function getCachedProfessionalById(id: string) {
-  return isProd ? cachedProfessionalById(id) : fetchProfessionalById(id)
+  return cachedProfessionalById(id)
 }
 
 async function fetchMedicines() {
@@ -122,14 +122,14 @@ async function fetchMedicines() {
 }
 
 const cachedMedicines = unstable_cache(fetchMedicines, ['medicines-catalog'], {
-  revalidate: 300,
+  revalidate: MEDICINES_REVALIDATE_SECONDS,
   tags: [CACHE_TAGS.medicines],
 })
 
 /**
  * Medicine catalog for e-pharmacy & prescriber lists.
- * Queries Supabase directly in local development; cached for 300s in production.
+ * Queries Supabase with tagged caching for snappy page transitions.
  */
 export async function getCachedMedicines() {
-  return isProd ? cachedMedicines() : fetchMedicines()
+  return cachedMedicines()
 }

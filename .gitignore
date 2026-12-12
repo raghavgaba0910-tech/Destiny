@@ -6,3 +6,5 @@ node_modules/
 .mail-previews/
 coverage/
 *.tsbuildinfo
+scripts/schedule-nov16-session.ts
+scripts/test-db-url.ts

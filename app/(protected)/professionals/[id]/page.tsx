@@ -28,7 +28,7 @@ export default async function ProfessionalProfilePage({
   const { id } = await params
   const session = await auth()
   const isPatient = session?.user?.role === 'PATIENT' && Boolean(session.user.id)
-  const [professional, latestAssessment, initialSlots] = await Promise.all([
+  const [professional, latestAssessment, initialSlots, patientProfile] = await Promise.all([
     getCachedProfessionalById(id),
     isPatient && session?.user?.id
       ? db.assessment.findFirst({ where: { userId: session.user.id }, select: { id: true } })
@@ -46,6 +46,12 @@ export default async function ProfessionalProfilePage({
           take: 40,
         })
       : Promise.resolve([]),
+    isPatient && session?.user?.id
+      ? db.user.findUnique({
+          where: { id: session.user.id },
+          select: { name: true, age: true, gender: true, phoneNumber: true },
+        })
+      : Promise.resolve(null),
   ])
   if (!professional) notFound()
 
@@ -214,7 +220,10 @@ export default async function ProfessionalProfilePage({
             <BookingSection
               professionalId={professional.id}
               professionalName={professional.user.name}
-              patientName={session.user.name}
+              patientName={patientProfile?.name ?? session.user.name}
+              patientAge={patientProfile?.age ?? null}
+              patientGender={patientProfile?.gender ?? null}
+              patientPhone={patientProfile?.phoneNumber ?? null}
               hasAssessment={Boolean(latestAssessment)}
               pricePerSession={professional.pricePerSession}
               initialSlots={initialSlots.map((slot) => ({

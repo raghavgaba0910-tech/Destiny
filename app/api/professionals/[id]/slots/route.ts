@@ -5,6 +5,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params
   const slots = await db.slot.findMany({
     where: { professionalId: id, professional: { isApproved: true }, isBooked: false, startTime: { gte: new Date() } },
+    select: { id: true, startTime: true },
     orderBy: { startTime: 'asc' },
     take: 40,
   })

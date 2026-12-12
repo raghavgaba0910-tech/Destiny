@@ -2,8 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { CalendarDays, CheckCircle2, ChevronRight, Clock3, LockKeyhole, Video } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  LockKeyhole,
+  Pencil,
+  UserCheck,
+  Video,
+} from 'lucide-react'
 
 type Slot = { id: string; startTime: string }
 type SlotDay = { key: string; label: string; shortLabel: string; slots: Slot[] }
@@ -35,10 +43,19 @@ function getDateKey(value: string) {
   return dateKeyFormat.format(new Date(value))
 }
 
+const genderLabels: Record<'MALE' | 'FEMALE' | 'OTHER', string> = {
+  MALE: 'Male',
+  FEMALE: 'Female',
+  OTHER: 'Other',
+}
+
 export function BookingSection({
   professionalId,
   professionalName,
   patientName,
+  patientAge = null,
+  patientGender = null,
+  patientPhone = null,
   hasAssessment,
   pricePerSession,
   initialSlots,
@@ -46,10 +63,15 @@ export function BookingSection({
   professionalId: string
   professionalName: string
   patientName: string
+  patientAge?: number | null
+  patientGender?: 'MALE' | 'FEMALE' | 'OTHER' | null
+  patientPhone?: string | null
   hasAssessment: boolean
   pricePerSession: number
   initialSlots?: Slot[]
 }) {
+  const hasSavedProfile = Boolean(patientName?.trim() && patientAge && patientGender)
+
   const [slots, setSlots] = useState<Slot[]>(initialSlots ?? [])
   const [selected, setSelected] = useState('')
   const [selectedDay, setSelectedDay] = useState(() =>
@@ -61,11 +83,13 @@ export function BookingSection({
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(!initialSlots)
   const [loadError, setLoadError] = useState('')
+  const [editingDetails, setEditingDetails] = useState(!hasSavedProfile)
   const [intakeName, setIntakeName] = useState(patientName)
-  const [intakeAge, setIntakeAge] = useState('')
-  const [intakeGender, setIntakeGender] = useState<'MALE' | 'FEMALE' | 'OTHER'>('OTHER')
+  const [intakeAge, setIntakeAge] = useState(patientAge ? String(patientAge) : '')
+  const [intakeGender, setIntakeGender] = useState<'MALE' | 'FEMALE' | 'OTHER'>(
+    patientGender ?? 'OTHER'
+  )
   const [shareAssessment, setShareAssessment] = useState(hasAssessment)
-  const router = useRouter()
 
   const loadSlots = useCallback(async () => {
     setLoading(true)
@@ -327,69 +351,111 @@ export function BookingSection({
                 {timeFormat.format(new Date(selectedSlot.startTime))} IST
               </p>
             </div>
-            <fieldset className="mt-5 space-y-3">
-              <legend className="mb-3 text-sm font-semibold text-[#1D2621]">
-                A few details for your professional
-              </legend>
-              <label className="block space-y-1.5 text-xs font-medium text-[#1D2621]">
-                Name
-                <input
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  autoComplete="name"
-                  value={intakeName}
-                  onChange={(event) => setIntakeName(event.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] px-3 text-sm font-normal text-[#1D2621] focus:border-[#2B4C3F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B4C3F]/15"
-                />
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block space-y-1.5 text-xs font-medium text-[#1D2621]">
-                  Age
+
+            {/* Auto-filled saved profile details (no repetitive form when already saved) */}
+            {!editingDetails && hasSavedProfile ? (
+              <div className="mt-4 rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] p-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5">
+                    <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2B4C3F]" />
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E7B73]">
+                        Booking from your saved profile
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-[#1D2621]">
+                        {intakeName} · {intakeAge} yrs · {genderLabels[intakeGender]}
+                      </p>
+                      {patientPhone && (
+                        <p className="mt-0.5 text-[11px] text-[#4C5851]">{patientPhone}</p>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditingDetails(true)}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2B4C3F] hover:underline"
+                  >
+                    <Pencil className="h-3 w-3" /> Edit
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <fieldset className="mt-4 space-y-3 rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] p-3.5">
+                <div className="flex items-center justify-between">
+                  <legend className="text-xs font-semibold text-[#1D2621]">
+                    {hasSavedProfile ? 'Edit booking details' : 'Confirm your details once'}
+                  </legend>
+                  {hasSavedProfile && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingDetails(false)}
+                      className="text-[11px] font-medium text-[#2B4C3F] hover:underline"
+                    >
+                      Use saved
+                    </button>
+                  )}
+                </div>
+                <label className="block space-y-1 text-xs font-medium text-[#1D2621]">
+                  Name
                   <input
                     required
-                    type="number"
-                    min={1}
-                    max={120}
-                    inputMode="numeric"
-                    value={intakeAge}
-                    onChange={(event) => setIntakeAge(event.target.value)}
-                    className="h-11 w-full rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] px-3 text-sm font-normal text-[#1D2621] focus:border-[#2B4C3F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B4C3F]/15"
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
+                    value={intakeName}
+                    onChange={(event) => setIntakeName(event.target.value)}
+                    className="h-10 w-full rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm font-normal text-[#1D2621] focus:border-[#2B4C3F] focus:outline-none"
                   />
                 </label>
-                <label className="block space-y-1.5 text-xs font-medium text-[#1D2621]">
-                  Gender
-                  <select
-                    value={intakeGender}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      setIntakeGender(
-                        value === 'MALE' || value === 'FEMALE' ? value : 'OTHER'
-                      )
-                    }}
-                    className="h-11 w-full rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] px-3 text-sm font-normal text-[#1D2621] focus:border-[#2B4C3F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B4C3F]/15"
-                  >
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </label>
-              </div>
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] p-3 text-xs leading-5 text-[#4C5851]">
-                <input
-                  type="checkbox"
-                  checked={shareAssessment}
-                  disabled={!hasAssessment}
-                  onChange={(event) => setShareAssessment(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#2B4C3F]"
-                />
-                <span>
-                  {hasAssessment
-                    ? `Share my latest assessment report with ${professionalName}. Uncheck to keep it private.`
-                    : 'No completed assessment report is available to share. Only the details above will be shared.'}
-                </span>
-              </label>
-            </fieldset>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <label className="block space-y-1 text-xs font-medium text-[#1D2621]">
+                    Age
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      max={120}
+                      inputMode="numeric"
+                      value={intakeAge}
+                      onChange={(event) => setIntakeAge(event.target.value)}
+                      className="h-10 w-full rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm font-normal text-[#1D2621] focus:border-[#2B4C3F] focus:outline-none"
+                    />
+                  </label>
+                  <label className="block space-y-1 text-xs font-medium text-[#1D2621]">
+                    Gender
+                    <select
+                      value={intakeGender}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        setIntakeGender(
+                          value === 'MALE' || value === 'FEMALE' ? value : 'OTHER'
+                        )
+                      }}
+                      className="h-10 w-full rounded-xl border border-[#E5DFD5] bg-white px-3 text-sm font-normal text-[#1D2621] focus:border-[#2B4C3F] focus:outline-none"
+                    >
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+            )}
+
+            <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#E5DFD5] bg-[#FAF8F4] p-3 text-xs leading-5 text-[#4C5851]">
+              <input
+                type="checkbox"
+                checked={shareAssessment}
+                disabled={!hasAssessment}
+                onChange={(event) => setShareAssessment(event.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#2B4C3F]"
+              />
+              <span>
+                {hasAssessment
+                  ? `Share my latest assessment report with ${professionalName}. Uncheck to keep it private.`
+                  : 'No completed assessment report is available to share. Only your profile details will be shared.'}
+              </span>
+            </label>
           </>
         )}
         {message && !bookingId && (

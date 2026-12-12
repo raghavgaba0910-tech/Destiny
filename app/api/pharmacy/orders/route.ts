@@ -50,8 +50,15 @@ export async function POST(request: Request) {
 
   if (new Set(parsed.data.medicineIds).size !== parsed.data.medicineIds.length) return NextResponse.json({ error: 'Each medicine can be ordered only once per order.' }, { status: 400 })
   const [medicines, prescriptions] = await Promise.all([
-    db.medicine.findMany({ where: { id: { in: parsed.data.medicineIds } } }),
-    db.prescription.findMany({ where: { patientId: session.user.id }, orderBy: { createdAt: 'desc' } }),
+    db.medicine.findMany({
+      where: { id: { in: parsed.data.medicineIds } },
+      select: { id: true, name: true, type: true, price: true },
+    }),
+    db.prescription.findMany({
+      where: { patientId: session.user.id },
+      select: { medicines: true },
+      orderBy: { createdAt: 'desc' },
+    }),
   ])
   if (medicines.length !== new Set(parsed.data.medicineIds).size) return NextResponse.json({ error: 'One or more items are unavailable.' }, { status: 400 })
   const allowed = prescriptions.flatMap(({ medicines: rxList }) => Array.isArray(rxList)
@@ -76,6 +83,7 @@ export async function POST(request: Request) {
       postalCode: cleanPostal,
       paymentMode: parsed.data.paymentMode,
     },
+    select: { id: true },
   })
   return NextResponse.json({ id: order.id }, { status: 201 })
 }

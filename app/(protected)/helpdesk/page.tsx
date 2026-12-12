@@ -14,13 +14,19 @@ export default async function HelpdeskPage() {
       where: isPatient
         ? { patientId: session.user.id }
         : { professional: { userId: session.user.id } },
-      include: { slot: true, professional: { include: { user: { select: { name: true } } } } },
+      select: {
+        id: true,
+        patientName: true,
+        slot: { select: { startTime: true } },
+        professional: { select: { user: { select: { name: true } } } },
+      },
       orderBy: { slot: { startTime: 'desc' } },
       take: 50,
     }),
     isPatient
       ? db.order.findMany({
           where: { userId: session.user.id },
+          select: { id: true, status: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
           take: 50,
         })
@@ -28,12 +34,22 @@ export default async function HelpdeskPage() {
     isPatient
       ? db.assessment.findMany({
           where: { userId: session.user.id },
+          select: { id: true, type: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
           take: 50,
         })
       : Promise.resolve([]),
     db.supportTicket.findMany({
       where: { requesterId: session.user.id },
+      select: {
+        id: true,
+        category: true,
+        subject: true,
+        message: true,
+        status: true,
+        adminResponse: true,
+        createdAt: true,
+      },
       orderBy: { createdAt: 'desc' },
       take: 50,
     }),

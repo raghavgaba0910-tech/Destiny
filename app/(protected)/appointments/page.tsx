@@ -14,10 +14,19 @@ export default async function AppointmentsPage() {
       : { professional: { userId: session.user.id } }
   const appointments = await db.appointment.findMany({
     where,
-    include: {
-      slot: true,
-      patient: { select: { name: true } },
-      professional: { include: { user: { select: { name: true } } } },
+    select: {
+      id: true,
+      status: true,
+      patientName: true,
+      patientAge: true,
+      patientGender: true,
+      slot: { select: { startTime: true } },
+      professional: {
+        select: {
+          type: true,
+          user: { select: { name: true } },
+        },
+      },
     },
     orderBy: { slot: { startTime: 'asc' } },
     take: 50,
